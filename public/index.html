@@ -573,9 +573,9 @@
       <div class="panel-header">
         <div class="panel-index">
           <span class="idx-num">05</span>
-          <span>// MİNİ TERMİNAL</span>
+          <span>// MİNİ TERMİNAL &amp; SİBER GÜVENLİK CTF</span>
         </div>
-        <div class="panel-meta">KISAYOL: [ / ] TUŞU</div>
+        <div class="panel-meta">[ / ] ODAK • [TAB] TAMAMLA • [↑↓] GEÇMİŞ</div>
       </div>
 
       <div class="panel-body">
@@ -596,8 +596,8 @@
             <span>mcanoz@web — sh (80×24)</span>
           </div>
 
-          <div class="terminal-output" id="term-output">Bağlantı kuruldu. Komut yazabilir veya aşağıdaki tuşları kullanabilirsin.
-Komutlar: <span class="cmd-accent">kimdir</span>, <span class="cmd-accent">iletisim</span>, <span class="cmd-accent">xray</span>, <span class="cmd-accent">qr</span>, <span class="cmd-accent">wiki</span>, <span class="cmd-accent">bilgi</span>, <span class="cmd-accent">oyun</span>, <span class="cmd-accent">temizle</span></div>
+          <div class="terminal-output" id="term-output">Bağlantı kuruldu. Komut yazabilir, [Tab] ile tamamlayabilir veya aşağıdaki tuşları kullanabilirsin.
+Öne çıkanlar: <span class="cmd-accent">neofetch</span>, <span class="cmd-accent">ping</span>, <span class="cmd-accent">curl</span>, <span class="cmd-accent">ctf</span>, <span class="cmd-accent">kimdir</span>, <span class="cmd-accent">iletisim</span>, <span class="cmd-accent">xray</span>, <span class="cmd-accent">qr</span>, <span class="cmd-accent">wiki</span>, <span class="cmd-accent">temizle</span></div>
 
           <form class="terminal-form" id="term-form" autocomplete="off">
             <span class="cmd-line">mcanoz@web:~$</span>
@@ -605,19 +605,21 @@ Komutlar: <span class="cmd-accent">kimdir</span>, <span class="cmd-accent">ileti
               type="text"
               id="term-input"
               class="terminal-input"
-              placeholder="komut girin (örn: xray, qr, kimdir)"
+              placeholder="komut girin (örn: neofetch, ctf, ping, curl)"
               aria-label="Terminal komutu"
             />
           </form>
 
           <div class="chips" aria-label="Hızlı komutlar">
+            <button type="button" class="chip" data-cmd="neofetch">neofetch</button>
+            <button type="button" class="chip" data-cmd="ctf">ctf</button>
+            <button type="button" class="chip" data-cmd="ping">ping</button>
+            <button type="button" class="chip" data-cmd="curl">curl</button>
             <button type="button" class="chip" data-cmd="kimdir">kimdir</button>
             <button type="button" class="chip" data-cmd="iletisim">iletisim</button>
             <button type="button" class="chip" data-cmd="xray">xray</button>
             <button type="button" class="chip" data-cmd="qr">qr</button>
-            <button type="button" class="chip" data-cmd="bilgi">bilgi</button>
             <button type="button" class="chip" data-cmd="wiki">wiki</button>
-            <button type="button" class="chip" data-cmd="oyun">oyun</button>
             <button type="button" class="chip" data-cmd="temizle">temizle</button>
           </div>
         </div>

@@ -748,12 +748,26 @@
     });
   }
 
-  // 9. Mini Terminal (mcanoz@web)
+  // 9. Süper-Terminal (mcanoz@web) & Mini-CTF Siber Güvenlik Görevi
   var output = document.getElementById('term-output');
   var form = document.getElementById('term-form');
   var input = document.getElementById('term-input');
   var secretNumber = null;
   var attempts = 0;
+  var cmdHistory = [];
+  var historyIdx = -1;
+  var ALL_COMMANDS = [
+    'yardim', 'kimdir', 'iletisim', 'neofetch', 'ping', 'curl',
+    'ctf', 'xor', 'xray', 'qr', 'bloat', 'wiki', 'bilgi', 'oyun', 'temizle'
+  ];
+  var DEFAULT_CTF_HEX = '79:63:6c:63:78:07:68:6b:6d:63:67:66:63:66:63:61:07:18:1a:18:1c';
+
+  function playVictoryChime() {
+    if (reducedMotionQuery.matches) return;
+    [523.25, 659.25, 783.99].forEach(function (f, i) {
+      setTimeout(function () { playTactileClick(f); }, i * 95);
+    });
+  }
 
   function appendLine(text, isCmd) {
     if (!output) return;
@@ -768,10 +782,94 @@
     output.scrollTop = output.scrollHeight;
   }
 
+  function appendRichReward() {
+    if (!output) return;
+    var box = document.createElement('div');
+    box.style.marginTop = '6px';
+    box.style.padding = '8px 10px';
+    box.style.border = '1px solid #34d399';
+    box.style.borderRadius = '3px';
+    box.style.color = '#34d399';
+    box.textContent = '✓ SİNYAL DOĞRULANDI // BAYRAK: SIFIR-BAGIMLILIK-2026\nTebrikler! Edge paketini başarıyla çözdün. ';
+
+    var link = document.createElement('a');
+    link.href = 'mailto:mcanoz@mcanoz.com.tr?subject=%5BCTF%20%C3%87%C3%B6z%C3%BCld%C3%BC%5D%20Sinyal%20Analizi%20Tamam!';
+    link.textContent = '[Özel CTF Tebrik E-postası Gönder →]';
+    link.style.color = '#f59e0b';
+    link.style.fontWeight = '700';
+    box.appendChild(link);
+
+    output.appendChild(box);
+    output.scrollTop = output.scrollHeight;
+
+    if (edgeBadgeEl && edgeBadgeEl.textContent.indexOf('CTF ✓') === -1) {
+      edgeBadgeEl.textContent = 'CTF ✓ • ' + edgeBadgeEl.textContent;
+    }
+  }
+
+  function decodeXorHex(hexStr, keyHex) {
+    var cleanHex = hexStr.replace(/[^0-9a-fA-F]/g, '');
+    if (cleanHex.length < 2 || cleanHex.length % 2 !== 0) return null;
+    var key = parseInt(String(keyHex || '2a').replace(/^0x/i, ''), 16);
+    if (isNaN(key)) return null;
+    var chars = [];
+    for (var i = 0; i < cleanHex.length; i += 2) {
+      var b = parseInt(cleanHex.slice(i, i + 2), 16);
+      chars.push(String.fromCharCode(b ^ (key & 0xff)));
+    }
+    return { key: '0x' + (key & 0xff).toString(16).toUpperCase(), text: chars.join('') };
+  }
+
+  function runPingProbe() {
+    appendLine('PING www.mcanoz.com.tr (/api/edge) — 4 paket gönderiliyor...');
+    var rtts = [];
+    var total = 4;
+
+    function step(seq) {
+      var t0 = performance.now();
+      fetch('/api/edge?seq=' + seq, { cache: 'no-store' })
+        .then(function () {
+          return Math.max(1, Math.round(performance.now() - t0));
+        })
+        .catch(function () {
+          return Math.max(1, Math.round(performance.now() - t0));
+        })
+        .then(function (ms) {
+          rtts.push(ms);
+          var colo = (window.__mcanozEdge && window.__mcanozEdge.colo) ? window.__mcanozEdge.colo : 'EDGE';
+          appendLine('64 bytes from ' + colo + ': seq=' + seq + ' time=' + ms + ' ms');
+          if (seq < total) {
+            setTimeout(function () { step(seq + 1); }, 160);
+          } else {
+            var min = Math.min.apply(null, rtts);
+            var max = Math.max.apply(null, rtts);
+            var avg = (rtts.reduce(function (a, b) { return a + b; }, 0) / rtts.length).toFixed(1);
+            var blocks = ['▁', '▂', '▃', '▅', '▆', '▇'];
+            var spark = rtts.map(function (v) {
+              if (max === min) return blocks[1];
+              var idx = Math.min(5, Math.floor(((v - min) / (max - min)) * 5));
+              return blocks[idx];
+            }).join('');
+            appendLine('--- RTT özeti: min/ort/maks = ' + min + '/' + avg + '/' + max + ' ms [' + spark + '] ---');
+          }
+        });
+    }
+    step(1);
+  }
+
   function runCommand(raw) {
-    var cmd = raw.trim().toLowerCase();
-    if (!cmd) return;
-    appendLine(raw.trim(), true);
+    var trimmed = raw.trim();
+    if (!trimmed) return;
+    appendLine(trimmed, true);
+
+    if (cmdHistory[cmdHistory.length - 1] !== trimmed) {
+      cmdHistory.push(trimmed);
+    }
+    historyIdx = cmdHistory.length;
+
+    var parts = trimmed.split(/\s+/);
+    var cmd = parts[0].toLowerCase();
+    var args = parts.slice(1);
 
     if (secretNumber !== null && /^\d+$/.test(cmd)) {
       var guess = parseInt(cmd, 10);
@@ -790,13 +888,96 @@
     switch (cmd) {
       case 'help':
       case 'yardim':
-        appendLine('Komutlar: kimdir, iletisim, xray, qr, wiki, bilgi, oyun, temizle');
+        appendLine(
+          'Kullanılabilir komutlar:\n' +
+          '  neofetch            Sistem & mühendislik şematiği\n' +
+          '  ping                Canlı Cloudflare Edge RTT gecikme testi\n' +
+          '  curl                CLI terminal kartvizit çıktısını önizle\n' +
+          '  ctf [paket|bayrak]  Mini siber güvenlik sinyal çözme görevi\n' +
+          '  xor <hex> <anahtar> Hex XOR sinyal çözücü (örn: xor 79:63 2a)\n' +
+          '  kimdir / iletisim   Kimlik ve iletişim bilgileri\n' +
+          '  xray / qr / bloat   X-Ray modu, QR kartvizit veya şişkin web şakası\n' +
+          '  wiki / bilgi / oyun Rastgele Wikipedia, teknik not veya sayı oyunu\n' +
+          '  temizle             Terminal ekranını sıfırla'
+        );
         break;
       case 'kimdir':
         appendLine('Mehmet Can Öz — Elektrik-Elektronik Mühendisi & Yazılım Geliştirici (Vibe coding, algoritmik optimizasyon, mobil/sunucu mimarisi ve siber güvenlik).');
         break;
       case 'iletisim':
-        appendLine('E-posta : mcanoz@mcanoz.com.tr\nGitHub  : https://github.com/mcanoz\nWeb     : https://www.mcanoz.com.tr');
+        appendLine('E-posta : mcanoz@mcanoz.com.tr\nGitHub  : https://github.com/mcanoz\nWeb     : https://www.mcanoz.com.tr\nvCard   : https://www.mcanoz.com.tr/vcard.vcf');
+        break;
+      case 'neofetch':
+        var eInfo = window.__mcanozEdge || {};
+        var domNodes = document.getElementsByTagName('*').length;
+        appendLine(
+          '   ╭──────────────╮   mcanoz@mcanoz.com.tr\n' +
+          '   │  ╱╲    ╱╲    │   ──────────────────────────────\n' +
+          '   │ ╱  ╲  ╱  ╲   │   Disiplin : Elektrik-Elektronik & Yazılım\n' +
+          '   │╱    ╲╱    ╲──│   Altyapı  : Cloudflare Workers (' + (eInfo.colo || 'EDGE') + ')\n' +
+          '   ╰──────────────╯   Protokol : ' + (eInfo.httpProtocol || 'HTTP/3') + ' / ' + (eInfo.tlsVersion || 'TLSv1.3') + '\n' +
+          '    CH1 // 3.30Vpp    Paket    : 0 npm bağımlılığı (' + domNodes + ' DOM düğümü)\n' +
+          '                      Odak     : Vibe Coding, Optimizasyon, Güvenlik'
+        );
+        break;
+      case 'ping':
+        runPingProbe();
+        break;
+      case 'curl':
+        appendLine('$ curl -sL https://www.mcanoz.com.tr');
+        fetch('/card.txt?format=plain', { cache: 'no-store' })
+          .then(function (r) {
+            if (!r.ok) throw new Error('offline');
+            return r.text();
+          })
+          .then(function (txt) {
+            appendLine(txt.replace(/^\n+|\n+$/g, ''));
+          })
+          .catch(function () {
+            appendLine(
+              '┌──────────────────────────────────────────────────────────┐\n' +
+              '│ MCANOZ // MEHMET CAN ÖZ                                  │\n' +
+              '│ Elektrik-Elektronik Mühendisi & Yazılım Geliştirici      │\n' +
+              '│ E-posta: mcanoz@mcanoz.com.tr | Web: www.mcanoz.com.tr   │\n' +
+              '└──────────────────────────────────────────────────────────┘'
+            );
+          });
+        break;
+      case 'ctf':
+        if (args.length === 0) {
+          appendLine(
+            '[GÖREV // EDGE SİNYAL ANALİZİ]\n' +
+            'Sunucu uç noktasından XOR ile maskelenmiş bir telemetri paketi yayınlanıyor.\n' +
+            '  Adım 1: "ctf paket" yazarak şifreli hex dizisini ve protokol ipucunu yakala.\n' +
+            '  Adım 2: "xor <hex> <anahtar>" komutuyla paketi çöz.\n' +
+            '  Adım 3: Bulduğun bayrağı "ctf <BAYRAK>" şeklinde gönder!'
+          );
+        } else if (args[0].toLowerCase() === 'paket') {
+          var pkt = (window.__mcanozEdge && window.__mcanozEdge.signalHex) ? window.__mcanozEdge.signalHex : DEFAULT_CTF_HEX;
+          appendLine(
+            'Yakalanan Paket (/api/edge):\n' +
+            '  signalHex         : ' + pkt + '\n' +
+            '  X-Signal-Protocol : XOR-0x2A\n' +
+            'Çözmek için örnek   : xor ' + pkt + ' 2a'
+          );
+        } else if (args.join('-').toUpperCase() === 'SIFIR-BAGIMLILIK-2026') {
+          playVictoryChime();
+          appendRichReward();
+        } else {
+          appendLine('✗ Yanlış bayrak: "' + args.join(' ') + '". İpucu için "ctf paket" komutunu çalıştır.');
+        }
+        break;
+      case 'xor':
+        if (args.length < 1) {
+          appendLine('Kullanım: xor <hex_dizisi> [hex_anahtar]  (Örn: xor 79:63:6c 2a)');
+        } else {
+          var res = decodeXorHex(args[0], args[1] || '2a');
+          if (!res) {
+            appendLine('Geçersiz hex paketi. Örnek: xor 79:63:6c 2a');
+          } else {
+            appendLine('[XOR ' + res.key + '] Çözülen Metin: ' + res.text + '\nBayrağı doğrulamak için: ctf ' + res.text);
+          }
+        }
         break;
       case 'xray':
         var state = toggleXray();
@@ -805,6 +986,10 @@
       case 'qr':
         openQrModal();
         appendLine('Saf SVG QR Kartvizit penceresi açıldı.');
+        break;
+      case 'bloat':
+        openBloatModal();
+        appendLine('İronik Şişkin Modern Web simülasyonu başlatıldı.');
         break;
       case 'wiki':
         appendLine('Türkçe Wikipedia\'dan rastgele madde çekiliyor...');
@@ -829,7 +1014,7 @@
         break;
       case 'temizle':
       case 'clear':
-        if (output) output.textContent = 'Terminal sıfırlandı. Komutlar: kimdir, iletisim, xray, qr, wiki, bilgi, oyun';
+        if (output) output.textContent = 'Terminal sıfırlandı. Komutlar: neofetch, ping, curl, ctf, kimdir, iletisim, xray, qr, wiki';
         secretNumber = null;
         break;
       default:
@@ -842,6 +1027,35 @@
       e.preventDefault();
       runCommand(input.value);
       input.value = '';
+    });
+
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowUp') {
+        if (cmdHistory.length > 0 && historyIdx > 0) {
+          e.preventDefault();
+          historyIdx--;
+          input.value = cmdHistory[historyIdx];
+        }
+      } else if (e.key === 'ArrowDown') {
+        if (historyIdx < cmdHistory.length - 1) {
+          e.preventDefault();
+          historyIdx++;
+          input.value = cmdHistory[historyIdx];
+        } else {
+          historyIdx = cmdHistory.length;
+          input.value = '';
+        }
+      } else if (e.key === 'Tab') {
+        var cur = input.value.trim().toLowerCase();
+        if (!cur || cur.indexOf(' ') !== -1) return;
+        e.preventDefault();
+        var matches = ALL_COMMANDS.filter(function (c) { return c.indexOf(cur) === 0; });
+        if (matches.length === 1) {
+          input.value = matches[0] + ' ';
+        } else if (matches.length > 1) {
+          appendLine('Eşleşen komutlar: ' + matches.join(', '));
+        }
+      }
     });
   }
 
