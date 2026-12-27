@@ -324,7 +324,7 @@
     }
   })();
 
-  // 6. E-posta Kopyalama
+  // 6. E-posta ve CLI curl Kopyalama + Canlı Cloudflare Edge Telemetrisi
   var copyBtn = document.getElementById('copy-email');
   var copyLabel = document.getElementById('copy-email-label');
   if (copyBtn) {
@@ -341,6 +341,47 @@
       }
     });
   }
+
+  var copyCurlBtn = document.getElementById('copy-curl');
+  if (copyCurlBtn) {
+    copyCurlBtn.addEventListener('click', function () {
+      playTactileClick(1320);
+      var cmdText = copyCurlBtn.getAttribute('data-cmd');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(cmdText).then(function () {
+          copyCurlBtn.textContent = 'KOPYALANDI';
+          setTimeout(function () {
+            copyCurlBtn.textContent = 'KOPYALA';
+          }, 1800);
+        });
+      }
+    });
+  }
+
+  // Canlı Cloudflare Edge bağlantısı (Faz 3 ve Faz 4 modülleri için window.__mcanozEdge içinde paylaşılır)
+  window.__mcanozEdge = null;
+  var edgeBadgeEl = document.getElementById('edge-telemetry');
+  (function hydrateEdgeTelemetry() {
+    var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
+    fetch('/api/edge', { headers: { 'Accept': 'application/json' }, cache: 'no-store' })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function (data) {
+        var measuredRtt = Math.max(1, Math.round(((window.performance && performance.now) ? performance.now() : Date.now()) - t0));
+        data.measuredRtt = measuredRtt;
+        window.__mcanozEdge = data;
+        if (edgeBadgeEl && data.colo) {
+          var rtt = data.clientTcpRtt ? data.clientTcpRtt + 'ms' : measuredRtt + 'ms';
+          edgeBadgeEl.textContent = data.colo + ' EDGE • ' + (data.httpProtocol || 'HTTP/3') + ' • ' + (data.tlsVersion || 'TLSv1.3') + ' • ' + rtt;
+        }
+        document.dispatchEvent(new CustomEvent('mcanoz:edge', { detail: data }));
+      })
+      .catch(function () {
+        // Statik önizleme ortamında zarif varsayılan metin korunur
+      });
+  })();
 
   // 7. Saf Matematiksel ISO/IEC 18004 QR Kod Üretici (Reed-Solomon GF(256), 0 Kütüphane)
   var QRGenerator = (function () {

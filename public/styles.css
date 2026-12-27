@@ -465,6 +465,35 @@ body::before {
   border-color: rgba(0, 0, 0, 0.35);
 }
 
+/* Hero CLI / curl Kısayol Şeridi */
+.cli-callout {
+  margin-top: 14px;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px 6px 12px;
+  border-radius: 4px;
+  background: var(--surface-recessed);
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--ink-secondary);
+  max-width: 100%;
+}
+
+.cli-callout code {
+  color: var(--ink);
+  font-weight: 600;
+  word-break: break-all;
+}
+
+.cli-prompt {
+  color: var(--signal);
+  font-weight: 700;
+  user-select: none;
+}
+
 /* Canlı Osiloskop Şeridi */
 .scope-bay {
   border-top: 1px solid var(--border);
