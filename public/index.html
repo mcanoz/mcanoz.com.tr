@@ -242,6 +242,93 @@
       font-size: 0.85rem;
     }
 
+    /* Animasyonlu Tema Geçiş Butonu (Aydınlık: Güneş, Karanlık: Hilal Ay) */
+    .theme-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 13px 6px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.2s ease, background-color 0.25s ease, color 0.25s ease, box-shadow 0.2s ease;
+    }
+
+    .theme-toggle:hover {
+      transform: translateY(-1px);
+      border-color: var(--accent);
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.14);
+    }
+
+    .theme-toggle:active {
+      transform: scale(0.96);
+    }
+
+    .theme-icon-wrap {
+      position: relative;
+      width: 20px;
+      height: 20px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .theme-icon {
+      position: absolute;
+      inset: 0;
+      width: 20px;
+      height: 20px;
+      transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.28s ease;
+      will-change: transform, opacity;
+    }
+
+    .theme-icon-sun {
+      color: #f59e0b;
+      opacity: 1;
+      transform: rotate(0deg) scale(1);
+    }
+
+    .theme-icon-moon {
+      color: #38bdf8;
+      opacity: 0;
+      transform: rotate(-90deg) scale(0.45);
+    }
+
+    :root[data-theme="dark"] .theme-icon-sun {
+      opacity: 0;
+      transform: rotate(90deg) scale(0.45);
+    }
+
+    :root[data-theme="dark"] .theme-icon-moon {
+      opacity: 1;
+      transform: rotate(0deg) scale(1);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .theme-icon-sun {
+        opacity: 0;
+        transform: rotate(90deg) scale(0.45);
+      }
+
+      :root:not([data-theme="light"]) .theme-icon-moon {
+        opacity: 1;
+        transform: rotate(0deg) scale(1);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .theme-icon,
+      .theme-toggle,
+      body {
+        transition: none;
+      }
+    }
+
     /* Bölüm başlıkları */
     .section-title {
       font-size: 1.05rem;
@@ -512,8 +599,24 @@
         <span>Türkiye</span>
         <span id="live-clock" aria-live="polite"></span>
       </div>
-      <button type="button" id="theme-toggle" class="btn btn-ghost js-only" aria-label="Temayı değiştir">
-        🌓 Tema
+      <button type="button" id="theme-toggle" class="theme-toggle js-only" aria-label="Temayı değiştir" aria-pressed="false">
+        <span class="theme-icon-wrap" aria-hidden="true">
+          <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4.5" fill="currentColor" fill-opacity="0.22"></circle>
+            <line x1="12" y1="2.25" x2="12" y2="4.5"></line>
+            <line x1="12" y1="19.5" x2="12" y2="21.75"></line>
+            <line x1="4.93" y1="4.93" x2="6.52" y2="6.52"></line>
+            <line x1="17.48" y1="17.48" x2="19.07" y2="19.07"></line>
+            <line x1="2.25" y1="12" x2="4.5" y2="12"></line>
+            <line x1="19.5" y1="12" x2="21.75" y2="12"></line>
+            <line x1="4.93" y1="19.07" x2="6.52" y2="17.48"></line>
+            <line x1="17.48" y1="6.52" x2="19.07" y2="4.93"></line>
+          </svg>
+          <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" fill="currentColor" fill-opacity="0.22"></path>
+          </svg>
+        </span>
+        <span id="theme-label">Aydınlık</span>
       </button>
     </header>
 
@@ -718,7 +821,22 @@ Kullanılabilir komutlar: <span class="cmd-accent">kimdir</span>, <span class="c
 
       // Koyu / Açık Tema
       var themeBtn = document.getElementById('theme-toggle');
+      var themeLabel = document.getElementById('theme-label');
       var root = document.documentElement;
+      var colorSchemeQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+      function isDarkActive() {
+        var current = root.getAttribute('data-theme');
+        return current === 'dark' || (!current && colorSchemeQuery.matches);
+      }
+
+      function syncThemeButton() {
+        var dark = isDarkActive();
+        themeLabel.textContent = dark ? 'Karanlık' : 'Aydınlık';
+        themeBtn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+        themeBtn.setAttribute('aria-label', dark ? 'Aydınlık temaya geç' : 'Karanlık temaya geç');
+      }
+
       try {
         var saved = localStorage.getItem('mcanoz-theme');
         if (saved === 'dark' || saved === 'light') {
@@ -726,12 +844,17 @@ Kullanılabilir komutlar: <span class="cmd-accent">kimdir</span>, <span class="c
         }
       } catch (e) {}
 
+      syncThemeButton();
+
+      if (colorSchemeQuery.addEventListener) {
+        colorSchemeQuery.addEventListener('change', syncThemeButton);
+      }
+
       themeBtn.addEventListener('click', function () {
-        var current = root.getAttribute('data-theme');
-        var isDark = current === 'dark' || (!current && window.matchMedia('(prefers-color-scheme: dark)').matches);
-        var next = isDark ? 'light' : 'dark';
+        var next = isDarkActive() ? 'light' : 'dark';
         root.setAttribute('data-theme', next);
         try { localStorage.setItem('mcanoz-theme', next); } catch (e) {}
+        syncThemeButton();
       });
 
       // E-posta kopyala
