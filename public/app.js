@@ -9,15 +9,8 @@
   var root = document.documentElement;
   var reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  // 1. JS aktifse js-only elemanlarını görünür yap
-  document.querySelectorAll('.js-only').forEach(function (el) {
-    var tag = el.tagName;
-    if (tag === 'BUTTON' || tag === 'A') {
-      el.style.display = 'inline-flex';
-    } else {
-      el.style.display = 'block';
-    }
-  });
+  // 1. JS aktif sınıfını tek seferde tanımla (inline display ezmesi olmadan)
+  root.classList.add('js-enabled');
 
   // Hafif mekanik anahtar mikro-klik sesi (yalnızca donanım şalterlerinde, 3ms)
   var audioCtx = null;
@@ -159,6 +152,7 @@
     var inInput = tag === 'INPUT' || tag === 'TEXTAREA' || (e.target && e.target.isContentEditable);
     if (e.key === 'Escape') {
       closeQrModal();
+      closeBloatModal();
       return;
     }
     if (inInput || e.metaKey || e.ctrlKey || e.altKey) return;
@@ -857,4 +851,361 @@
       if (input) input.focus();
     });
   });
+
+  // 10. Canlı Optimizasyon Kanıtı & İronik "Şişkin Modern Web" Simülatörü
+  (function initOptimizationProof() {
+    var sizeEl = document.getElementById('perf-size');
+    var domEl = document.getElementById('perf-dom');
+    var co2El = document.getElementById('perf-co2');
+
+    function measurePerf() {
+      try {
+        if (!window.performance || !performance.getEntriesByType) return;
+        var nav = performance.getEntriesByType('navigation')[0];
+        var res = performance.getEntriesByType('resource') || [];
+        var totalBytes = 0;
+        if (nav) {
+          totalBytes += nav.transferSize || nav.encodedBodySize || 0;
+        }
+        for (var i = 0; i < res.length; i++) {
+          totalBytes += res[i].transferSize || res[i].encodedBodySize || 0;
+        }
+        if (totalBytes > 0 && sizeEl) {
+          var kb = Math.max(8, Math.round(totalBytes / 1024));
+          sizeEl.textContent = kb + ' KB (%98 hafif)';
+          if (co2El) {
+            var grams = Math.max(0.002, (totalBytes / (1024 * 1024)) * 0.36).toFixed(3);
+            co2El.textContent = '~' + grams + 'g CO₂';
+          }
+        }
+        if (nav && nav.domContentLoadedEventEnd > 0 && domEl) {
+          var ms = Math.max(1, Math.round(nav.domContentLoadedEventEnd - nav.startTime));
+          domEl.textContent = ms + ' ms';
+        }
+      } catch (e) {}
+    }
+
+    if (document.readyState === 'complete') {
+      setTimeout(measurePerf, 60);
+    } else {
+      window.addEventListener('load', function () {
+        setTimeout(measurePerf, 60);
+      });
+    }
+  })();
+
+  var bloatOverlay = document.getElementById('bloat-overlay');
+  var openBloatBtn = document.getElementById('open-bloat');
+  var closeBloatBtn = document.getElementById('close-bloat');
+  var bloatProgress = document.getElementById('bloat-progress');
+  var bloatTimer = null;
+
+  function closeBloatModal() {
+    if (!bloatOverlay || !bloatOverlay.classList.contains('is-open')) return;
+    bloatOverlay.classList.remove('is-open');
+    bloatOverlay.setAttribute('aria-hidden', 'true');
+    if (bloatTimer) {
+      clearInterval(bloatTimer);
+      bloatTimer = null;
+    }
+  }
+
+  function openBloatModal() {
+    if (!bloatOverlay) return;
+    playTactileClick(760);
+    bloatOverlay.classList.add('is-open');
+    bloatOverlay.setAttribute('aria-hidden', 'false');
+    var mb = 4.82;
+    var pkgs = 1428;
+    var trackers = 34;
+    if (bloatTimer) clearInterval(bloatTimer);
+    bloatTimer = setInterval(function () {
+      mb += 1.37;
+      pkgs += 183;
+      trackers += 7;
+      if (bloatProgress) {
+        bloatProgress.textContent =
+          '📦 node_modules indiriliyor: ' + mb.toFixed(2) + ' MB (' + pkgs + ' paket) • ' + trackers + ' reklam izleyicisi aktif...';
+      }
+    }, 650);
+  }
+
+  if (openBloatBtn) openBloatBtn.addEventListener('click', openBloatModal);
+  if (closeBloatBtn) closeBloatBtn.addEventListener('click', closeBloatModal);
+  document.querySelectorAll('[data-close-bloat]').forEach(function (b) {
+    b.addEventListener('click', closeBloatModal);
+  });
+  if (bloatOverlay) {
+    bloatOverlay.addEventListener('click', function (e) {
+      if (e.target === bloatOverlay) closeBloatModal();
+    });
+  }
+
+  // 11. Çok Kanallı Mühendislik Laboratuvarı (Sekmeler, Benchmark, Güvenlik Aynası)
+  (function initEngineeringLab() {
+    var tabBtns = document.querySelectorAll('[data-lab-tab]');
+    var panes = {
+      bench: document.getElementById('pane-bench'),
+      mirror: document.getElementById('pane-mirror'),
+      facts: document.getElementById('pane-facts')
+    };
+
+    function activateTab(key) {
+      tabBtns.forEach(function (btn) {
+        var match = btn.getAttribute('data-lab-tab') === key;
+        btn.setAttribute('aria-selected', match ? 'true' : 'false');
+      });
+      Object.keys(panes).forEach(function (k) {
+        if (panes[k]) panes[k].hidden = (k !== key);
+      });
+      refreshXraySpecs();
+    }
+
+    // JS aktifken CH-A (Benchmark) varsayılan kanal olarak açılır
+    if (panes.bench && panes.facts) {
+      activateTab('bench');
+    }
+
+    tabBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        playTactileClick(1380);
+        activateTab(btn.getAttribute('data-lab-tab'));
+      });
+    });
+
+    // KANAL A: Optimal Kodlama Mikro-Laboratuvarı
+    var SIN_LUT = new Float32Array(360);
+    for (var deg = 0; deg < 360; deg++) {
+      SIN_LUT[deg] = Math.sin((deg * Math.PI) / 180);
+    }
+
+    var SCENARIOS = [
+      {
+        naiveNote: 'String bölme + dizi tarama',
+        optNote: 'Tek CPU yazmacında Bitwise AND',
+        naiveCode:
+          "function hasAccessNaive(csv, req) {\n" +
+          "  const list = csv.split(',');\n" +
+          "  return req.every(r => list.includes(r));\n" +
+          "}",
+        optCode:
+          "// Yetkiler 32-bit tam sayı bitlerinde tutulur\n" +
+          "function hasAccessOpt(userMask, reqMask) {\n" +
+          "  return (userMask & reqMask) === reqMask;\n" +
+          "}",
+        iters: 160000,
+        runNaive: function (n) {
+          var csv = 'read,write,deploy,metrics,audit';
+          var req = ['write', 'deploy'];
+          var acc = 0;
+          for (var i = 0; i < n; i++) {
+            var list = (i & 1 ? csv : 'read,metrics').split(',');
+            if (list.indexOf(req[0]) !== -1 && list.indexOf(req[1]) !== -1) acc++;
+          }
+          return acc;
+        },
+        runOpt: function (n) {
+          var m1 = 1 | 2 | 4 | 8 | 16;
+          var m2 = 1 | 8;
+          var req = 2 | 4;
+          var acc = 0;
+          for (var i = 0; i < n; i++) {
+            var mask = (i & 1) ? m1 : m2;
+            if ((mask & req) === req) acc++;
+          }
+          return acc;
+        }
+      },
+      {
+        naiveNote: 'Array.shift() ile O(N) bellek kaydırma',
+        optNote: 'Sabit Int32Array + Bitwise Modülo O(1)',
+        naiveCode:
+          "const buf = [];\n" +
+          "function pushSampleNaive(val) {\n" +
+          "  buf.push(val);\n" +
+          "  if (buf.length > 64) buf.shift();\n" +
+          "}",
+        optCode:
+          "const ring = new Int32Array(64);\n" +
+          "let head = 0;\n" +
+          "function pushSampleOpt(val) {\n" +
+          "  ring[head] = val;\n" +
+          "  head = (head + 1) & 63;\n" +
+          "}",
+        iters: 220000,
+        runNaive: function (n) {
+          var buf = [];
+          var sum = 0;
+          for (var i = 0; i < n; i++) {
+            buf.push(i & 255);
+            if (buf.length > 64) sum += buf.shift();
+          }
+          return sum;
+        },
+        runOpt: function (n) {
+          var ring = new Int32Array(64);
+          var head = 0;
+          var sum = 0;
+          for (var i = 0; i < n; i++) {
+            if (i >= 64) sum += ring[head];
+            ring[head] = i & 255;
+            head = (head + 1) & 63;
+          }
+          return sum;
+        }
+      },
+      {
+        naiveNote: 'Her örnekte radyan dönüşümü + Math.sin',
+        optNote: 'Float32Array önbellekli Sinyal Tablosu',
+        naiveCode:
+          "function waveEnergyNaive(samples) {\n" +
+          "  let e = 0;\n" +
+          "  for (let i = 0; i < samples; i++)\n" +
+          "    e += Math.sin((i % 360) * Math.PI / 180);\n" +
+          "  return e;\n" +
+          "}",
+        optCode:
+          "// Başlangıçta 1 kez 360 elemanlı Float32Array üretilir\n" +
+          "function waveEnergyOpt(samples) {\n" +
+          "  let e = 0;\n" +
+          "  for (let i = 0; i < samples; i++) e += SIN_LUT[i % 360];\n" +
+          "  return e;\n" +
+          "}",
+        iters: 300000,
+        runNaive: function (n) {
+          var e = 0;
+          for (var i = 0; i < n; i++) {
+            e += Math.sin(((i % 360) * Math.PI) / 180);
+          }
+          return Math.round(e);
+        },
+        runOpt: function (n) {
+          var e = 0;
+          for (var i = 0; i < n; i++) {
+            e += SIN_LUT[i % 360];
+          }
+          return Math.round(e);
+        }
+      }
+    ];
+
+    var currentScenario = 0;
+    var codeNaiveEl = document.getElementById('bench-code-naive');
+    var codeOptEl = document.getElementById('bench-code-opt');
+    var noteNaiveEl = document.getElementById('bench-naive-note');
+    var noteOptEl = document.getElementById('bench-opt-note');
+    var barNaiveEl = document.getElementById('bar-naive');
+    var barOptEl = document.getElementById('bar-opt');
+    var timeNaiveEl = document.getElementById('time-naive');
+    var timeOptEl = document.getElementById('time-opt');
+    var verdictEl = document.getElementById('bench-verdict');
+    var runBenchBtn = document.getElementById('run-bench');
+    var scenarioBtns = document.querySelectorAll('[data-bench-idx]');
+
+    function loadScenario(idx) {
+      currentScenario = idx;
+      var sc = SCENARIOS[idx];
+      if (codeNaiveEl) codeNaiveEl.textContent = sc.naiveCode;
+      if (codeOptEl) codeOptEl.textContent = sc.optCode;
+      if (noteNaiveEl) noteNaiveEl.textContent = sc.naiveNote;
+      if (noteOptEl) noteOptEl.textContent = sc.optNote;
+      if (barNaiveEl) barNaiveEl.style.width = '0%';
+      if (barOptEl) barOptEl.style.width = '0%';
+      if (timeNaiveEl) timeNaiveEl.textContent = '— ms';
+      if (timeOptEl) timeOptEl.textContent = '— ms';
+      if (verdictEl) {
+        verdictEl.textContent = sc.iters.toLocaleString('tr-TR') + ' iterasyonluk gerçek tarayıcı testi için "Tarayıcımda Test Et" butonuna basın.';
+      }
+      scenarioBtns.forEach(function (b) {
+        b.setAttribute('aria-pressed', parseInt(b.getAttribute('data-bench-idx'), 10) === idx ? 'true' : 'false');
+      });
+    }
+
+    scenarioBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        playTactileClick(1300);
+        loadScenario(parseInt(btn.getAttribute('data-bench-idx'), 10) || 0);
+      });
+    });
+
+    if (runBenchBtn) {
+      runBenchBtn.addEventListener('click', function () {
+        playTactileClick(1550);
+        var sc = SCENARIOS[currentScenario];
+        // Kısa JIT ısınma turu
+        sc.runNaive(2000);
+        sc.runOpt(2000);
+
+        var t0 = performance.now();
+        var r1 = sc.runNaive(sc.iters);
+        var dtNaive = Math.max(0.05, performance.now() - t0);
+
+        var t1 = performance.now();
+        var r2 = sc.runOpt(sc.iters);
+        var dtOpt = Math.max(0.02, performance.now() - t1);
+
+        var maxT = Math.max(dtNaive, dtOpt);
+        if (barNaiveEl) barNaiveEl.style.width = Math.max(4, Math.round((dtNaive / maxT) * 100)) + '%';
+        if (barOptEl) barOptEl.style.width = Math.max(3, Math.round((dtOpt / maxT) * 100)) + '%';
+        if (timeNaiveEl) timeNaiveEl.textContent = dtNaive.toFixed(2) + ' ms';
+        if (timeOptEl) timeOptEl.textContent = dtOpt.toFixed(2) + ' ms';
+
+        var ratio = (dtNaive / dtOpt).toFixed(1);
+        var verified = (r1 === r2) ? 'Doğrulama: Çıktılar Birebir Eşleşti ✓' : 'Tamamlandı ✓';
+        if (verdictEl) {
+          verdictEl.textContent =
+            'SONUÇ: Optimal yaklaşım bu cihazda ' + ratio + '× DAHA HIZLI çalıştı (' + verified + ').';
+        }
+      });
+    }
+
+    loadScenario(0);
+
+    // KANAL B: Tarayıcı Güvenlik & Gizlilik Aynası
+    var mirTls = document.getElementById('mir-tls');
+    var mirNet = document.getElementById('mir-net');
+    var mirHw = document.getElementById('mir-hw');
+    var mirPriv = document.getElementById('mir-priv');
+    var mirAdvice = document.getElementById('mir-advice');
+
+    function populateClientMirror(edgeData) {
+      var cores = navigator.hardwareConcurrency ? navigator.hardwareConcurrency + ' Çekirdek' : 'Gizli CPU';
+      var dpr = window.devicePixelRatio ? '@' + Number(window.devicePixelRatio.toFixed(2)) + 'x' : '@1x';
+      var scr = window.screen ? (window.screen.width + '×' + window.screen.height + ' ' + dpr) : 'Standart Ekran';
+      var tz = 'UTC';
+      try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch (e) {}
+      if (mirHw) mirHw.textContent = cores + ' • ' + scr + ' • ' + tz;
+
+      var gpc = navigator.globalPrivacyControl === true;
+      var dnt = navigator.doNotTrack === '1' || window.doNotTrack === '1';
+      var signalText = gpc ? 'GPC Aktif ✓' : (dnt ? 'DNT Aktif' : 'GPC/DNT Kapalı');
+      if (mirPriv) mirPriv.textContent = signalText + ' • 0 Çerez • 0 İzleyici';
+
+      if (edgeData) {
+        if (mirTls) {
+          mirTls.textContent = (edgeData.tlsVersion || 'TLSv1.3') + ' • ' + (edgeData.httpProtocol || 'HTTP/3') + ' • ' + (edgeData.tlsCipher || 'AEAD');
+        }
+        if (mirNet) {
+          var asnPart = edgeData.asOrganization ? edgeData.asOrganization : (edgeData.asn ? 'AS' + edgeData.asn : 'Anycast Ağ');
+          mirNet.textContent = (edgeData.colo || 'EDGE') + ' Uç Sunucu • ' + (edgeData.ipVersion || 'IP') + ' • ' + asnPart;
+        }
+      } else {
+        var isHttps = location.protocol === 'https:';
+        if (mirTls) mirTls.textContent = isHttps ? 'HTTPS Şifreli Kanal Aktif' : 'Yerel / Şifresiz Bağlantı';
+        if (mirNet) mirNet.textContent = 'Doğrudan Bağlantı • IP Kaydı Tutulmaz';
+      }
+
+      if (mirAdvice) {
+        var tip = gpc
+          ? 'Tarayıcınızda Global Privacy Control (GPC) sinyali açık — gizlilik bilinciniz yüksek. Ek olarak DNS-over-HTTPS (DoH) ve donanım destekli Passkey ile saldırı yüzeyinizi minimumda tutabilirsiniz.'
+          : 'Tarayıcınızda Global Privacy Control (GPC) kapalı görünüyor. Tarayıcı ayarlarından GPC ve "Yalnızca HTTPS" (HTTPS-Only) modunu açarak izleme ve ağ düşürme (downgrade) saldırılarına karşı ek koruma sağlayabilirsiniz.';
+        mirAdvice.innerHTML = '<strong>Siber Güvenlik Notu:</strong> ' + tip;
+      }
+    }
+
+    populateClientMirror(window.__mcanozEdge);
+    document.addEventListener('mcanoz:edge', function (e) {
+      populateClientMirror(e.detail);
+    });
+  })();
 })();

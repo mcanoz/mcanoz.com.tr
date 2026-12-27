@@ -281,16 +281,32 @@
           </p>
         </article>
       </div>
+
+      <!-- Canlı Optimizasyon Kanıtı + İronik Şişkin Web Simülasyonu -->
+      <div class="perf-proof-bar">
+        <div class="perf-metrics" id="perf-proof-metrics">
+          <span class="perf-metric">PAKET: <strong id="perf-size">~16 KB</strong></span>
+          <span class="sep">/</span>
+          <span class="perf-metric">DOM HAZIR: <strong id="perf-dom">&lt;20 ms</strong></span>
+          <span class="sep">/</span>
+          <span class="perf-metric">BAĞIMLILIK: <strong>0</strong></span>
+          <span class="sep">/</span>
+          <span class="perf-metric">KARBON İZİ: <strong id="perf-co2">~0.003g CO₂</strong></span>
+        </div>
+        <button type="button" id="open-bloat" class="hw-switch js-only" title="Ortalama modern bir sitenin nasıl hissettirdiğini simüle et">
+          <span>[!] ŞİŞKİN WEB MODUNU DENE</span>
+        </button>
+      </div>
     </section>
 
     <!-- =========================================================
-         03 // ŞU AN (NOW) & KISA TEKNİK NOTLAR
+         03 // ŞU AN (NOW), /USES ÇANTASI & TEKNİK SAHA NOTLARI
          ========================================================= -->
-    <section class="panel panel-calibrated" id="saha-gunlugu" aria-label="Şu An ve Teknik Notlar" data-xray-tag="section#saha-gunlugu">
+    <section class="panel panel-calibrated" id="saha-gunlugu" aria-label="Şu An ve Teknik Saha Notları" data-xray-tag="section#saha-gunlugu">
       <div class="panel-header">
         <div class="panel-index">
           <span class="idx-num">03</span>
-          <span>// ŞU AN &amp; SAHA NOTLARI</span>
+          <span>// ŞU AN, EKİPMAN &amp; SAHA OTOPSİLERİ</span>
         </div>
         <div class="panel-meta">JS OLMADAN %100 ÇALIŞIR</div>
       </div>
@@ -324,15 +340,70 @@
               </div>
             </li>
           </ul>
+
+          <div class="uses-box" aria-label="Kullandığım Araç Seti (/uses)">
+            <div class="pane-subtitle">
+              <span>/USES // MÜHENDİSLİK ÇANTASI</span>
+              <span>YIĞIN</span>
+            </div>
+            <div class="uses-grid">
+              <div class="uses-row">
+                <span class="uses-key">ÜRETİM</span>
+                <span class="uses-val">AI Ajan Orkestrasyonu, Git, Saf Web Standartları, Yalın Algoritmalar</span>
+              </div>
+              <div class="uses-row">
+                <span class="uses-key">ALTYAPI</span>
+                <span class="uses-val">Cloudflare Workers &amp; Edge, Linux Sunucular, Anycast DNS, WireGuard</span>
+              </div>
+              <div class="uses-row">
+                <span class="uses-key">GÜVENLİK</span>
+                <span class="uses-val">Donanım Passkey / MFA, Uçtan Uca Şifreleme (E2EE), Zero-Trust İzolasyon</span>
+              </div>
+              <div class="uses-row">
+                <span class="uses-key">PRENSİP</span>
+                <span class="uses-val">30 satırlık saf kodun çözdüğü işe 300 KB kütüphane eklememek</span>
+              </div>
+            </div>
+          </div>
         </div>
 
         <div class="schematic-pane">
           <div class="pane-subtitle">
-            <span>TEKNİK NOTLAR // GÜVENLİK</span>
+            <span>SAHA NOTLARI &amp; BUG OTOPSİLERİ</span>
             <span>SAF HTML</span>
           </div>
           <div class="notes-stack">
             <details class="tech-note" open>
+              <summary>Saha Otopsisi: "Bende Çalışıyordu" Diyen MTU &amp; Paket Karadeliği</summary>
+              <div class="note-content">
+                <p>
+                  <strong>Belirti:</strong> API küçük JSON yanıtlarında milisaniyede dönerken, büyük yanıtlar belirli mobil ağlarda ve VPN
+                  arkasında hiçbir hata kodu üretmeden sonsuza kadar asılı kalıyordu.
+                </p>
+                <p>
+                  <strong>Kök Neden &amp; Çözüm:</strong> Standart Ethernet <code>1500 byte</code> MTU taşırken, PPPoE veya WireGuard tünel başlıkları
+                  efektif sınırı <code>1420–1492 byte</code> seviyesine indirir. Aradaki bir güvenlik duvarı ICMP <em>Fragmentation Needed</em>
+                  paketlerini düşürdüğünde PMTUD körleşir (karadelik). Yönlendirici katmanında <strong>TCP MSS Clamping</strong> uygulandığı an
+                  "gizemli" kilitlenme kalıcı olarak bitti.
+                </p>
+              </div>
+            </details>
+
+            <details class="tech-note">
+              <summary>Vibe Coding Disiplini: AI Ajanlarını Nasıl Dizginliyorum?</summary>
+              <div class="note-content">
+                <p>
+                  <strong>1. Prototip Hızı ≠ Üretim Kodu:</strong> AI ajanları fikri saatler yerine dakikalar içinde ayağa kaldırır; ancak
+                  denetlenmezse gereksiz soyutlamalar, bellek sızıntıları ve sessiz hata yutmaları üretir.
+                </p>
+                <p>
+                  <strong>2. İkinci Faz "Budama" (Pruning):</strong> Prototip çalıştıktan sonra mühendis şapkasını takıp her satıra
+                  <em>"Bu bağımlılık gerçekten şart mı, bu döngü daha az bellek tahsis edebilir mi?"</em> sorusunu sorarak kodu yarı boyutuna indiriyorum.
+                </p>
+              </div>
+            </details>
+
+            <details class="tech-note">
               <summary>Yapay Zeka (AI) Siber Güvenlik Tehditleri Neler?</summary>
               <div class="note-content">
                 <p>
@@ -373,18 +444,105 @@
     </section>
 
     <!-- =========================================================
-         04 // SİNYAL NOTLARI & KEŞİF
+         04 // ÇOK KANALLI MÜHENDİSLİK LABORATUVARI
          ========================================================= -->
-    <section class="panel" id="kesif" aria-label="Sinyal Notları ve Wikipedia" data-xray-tag="section#kesif">
+    <section class="panel panel-calibrated" id="laboratuvar" aria-label="Etkileşimli Mühendislik Laboratuvarı" data-xray-tag="section#laboratuvar">
       <div class="panel-header">
         <div class="panel-index">
           <span class="idx-num">04</span>
-          <span>// KISA BİLGİ &amp; KEŞİF</span>
+          <span>// ETKİLEŞİMLİ MÜHENDİSLİK LABORATUVARI</span>
         </div>
-        <div class="panel-meta">BİLGİ AKIŞI</div>
+        <div class="panel-meta">3 KANAL // İSTEMCİ TARAFLI</div>
       </div>
 
-      <div class="panel-body">
+      <div class="lab-tabs js-only" role="tablist" aria-label="Laboratuvar Kanalları">
+        <button type="button" class="lab-tab" role="tab" id="tab-bench" aria-selected="true" aria-controls="pane-bench" data-lab-tab="bench">
+          CH-A // OPTİMAL KOD BENCHMARK
+        </button>
+        <button type="button" class="lab-tab" role="tab" id="tab-mirror" aria-selected="false" aria-controls="pane-mirror" data-lab-tab="mirror">
+          CH-B // TARAYICI GÜVENLİK AYNASI
+        </button>
+        <button type="button" class="lab-tab" role="tab" id="tab-facts" aria-selected="false" aria-controls="pane-facts" data-lab-tab="facts">
+          CH-C // SİNYAL NOTLARI &amp; WIKIPEDIA
+        </button>
+      </div>
+
+      <!-- KANAL A: Optimal Kodlama Mikro-Laboratuvarı -->
+      <div class="panel-body lab-pane js-only" id="pane-bench" role="tabpanel" aria-labelledby="tab-bench">
+        <div class="bench-controls">
+          <div class="bench-scenarios" role="group" aria-label="Algoritma Senaryosu Seç">
+            <button type="button" class="hw-switch" data-bench-idx="0" aria-pressed="true">1. Bitwise Yetki Maskesi</button>
+            <button type="button" class="hw-switch" data-bench-idx="1" aria-pressed="false">2. Int32 Halkasal Tampon</button>
+            <button type="button" class="hw-switch" data-bench-idx="2" aria-pressed="false">3. Sinyal Arama Tablosu (LUT)</button>
+          </div>
+          <button type="button" id="run-bench" class="btn btn-signal">▶ Tarayıcımda Test Et</button>
+        </div>
+
+        <div class="bench-compare">
+          <div class="code-bay">
+            <div class="code-bay-head">
+              <span class="badge-naive">NAİF YAKLAŞIM</span>
+              <span id="bench-naive-note">Yüksek tahsis / dal</span>
+            </div>
+            <pre><code id="bench-code-naive"></code></pre>
+          </div>
+
+          <div class="code-bay">
+            <div class="code-bay-head">
+              <span class="badge-opt">OPTİMAL YAKLAŞIM</span>
+              <span id="bench-opt-note">Sıfır tahsis / CPU dostu</span>
+            </div>
+            <pre><code id="bench-code-opt"></code></pre>
+          </div>
+        </div>
+
+        <div class="bench-result" aria-live="polite">
+          <div class="bench-bars">
+            <div class="bench-bar-row">
+              <span>NAİF</span>
+              <div class="bar-track"><div id="bar-naive" class="bar-fill bar-fill-naive"></div></div>
+              <span id="time-naive">— ms</span>
+            </div>
+            <div class="bench-bar-row">
+              <span>OPTİMAL</span>
+              <div class="bar-track"><div id="bar-opt" class="bar-fill bar-fill-opt"></div></div>
+              <span id="time-opt">— ms</span>
+            </div>
+          </div>
+          <div id="bench-verdict" class="bench-verdict">
+            "Tarayıcımda Test Et" tuşuna basarak kendi işlemcinizde gerçek mikrosaniye farkını ölçün.
+          </div>
+        </div>
+      </div>
+
+      <!-- KANAL B: Tarayıcı Güvenlik & Gizlilik Aynası -->
+      <div class="panel-body lab-pane" id="pane-mirror" role="tabpanel" aria-labelledby="tab-mirror" hidden>
+        <div class="mirror-grid">
+          <div class="mirror-cell">
+            <div class="mirror-label">ŞİFRELEME &amp; PROTOKOL</div>
+            <div class="mirror-val" id="mir-tls">TLSv1.3 • HTTPS Aktif</div>
+          </div>
+          <div class="mirror-cell">
+            <div class="mirror-label">AĞ &amp; EDGE YÖNLENDİRME (IP KAYDEDİLMEZ)</div>
+            <div class="mirror-val" id="mir-net">Edge Doğrulanıyor...</div>
+          </div>
+          <div class="mirror-cell">
+            <div class="mirror-label">TARAYICI DONANIM YÜZEYİ</div>
+            <div class="mirror-val" id="mir-hw">Hesaplanıyor...</div>
+          </div>
+          <div class="mirror-cell">
+            <div class="mirror-label">GİZLİLİK &amp; İZLEYİCİ DURUMU</div>
+            <div class="mirror-val" id="mir-priv">0 Çerez • 0 Üçüncü Taraf İzleyici</div>
+          </div>
+        </div>
+        <div class="mirror-advice" id="mir-advice">
+          <strong>Sıfır Kayıt Prensibi:</strong> Yukarıdaki veriler hiçbir veritabanına yazılmaz; yalnızca bir web sitesini açtığınızda
+          tarayıcınızın ve ağ katmanının izin sormadan paylaştığı standart sinyalleri şeffafça göstermek için anlık okunur.
+        </div>
+      </div>
+
+      <!-- KANAL C: Sinyal Notları & Wikipedia (JS kapalıysa varsayılan görünür kalır) -->
+      <div class="panel-body lab-pane" id="pane-facts" role="tabpanel" aria-labelledby="tab-facts">
         <div class="fact-readout" id="fact-box">
           <div class="wiki-title" id="fact-title">SİNYAL NOTU // 01</div>
           <div class="wiki-extract" id="fact-text">
@@ -489,6 +647,39 @@ Komutlar: <span class="cmd-accent">kimdir</span>, <span class="cmd-accent">ileti
           Telefon kamerasıyla okutarak www.mcanoz.com.tr adresini doğrudan açabilirsiniz.
         </p>
       </div>
+    </div>
+  </div>
+
+  <!-- İronik "Şişkin Modern Web" Simülatörü (Mizahi Optimizasyon Manifestosu) -->
+  <div id="bloat-overlay" class="bloat-overlay" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="bloat-title">
+    <div class="bloat-toast">
+      <strong>🔔 www.mcanoz.com.tr bildirim göndermek istiyor!</strong><br />
+      Ayrıca konumunuza, mikrofonunuza, rehberinize ve Bluetooth cihazlarınıza erişim izni talep ediyor.
+    </div>
+
+    <div class="bloat-center-modal">
+      <h3 id="bloat-title">🎉 DURUN! ÇARKI ÇEVİRİN %5 İNDİRİM KAZANIN!</h3>
+      <p style="font-size:0.84rem;color:var(--muted);">
+        Haftalık 14 e-posta bültenimize abone olmadan ve yapay zeka sohbet botumuzla konuşmadan sayfayı okuyamazsınız!
+      </p>
+      <div id="bloat-progress" class="bloat-fake-progress">
+        📦 node_modules indiriliyor: 4.82 MB (1.428 paket) • 34 izleyici aktif...
+      </div>
+      <p class="bloat-punchline">
+        <strong>İşte tam olarak bu kaostan nefret ettiğim için</strong> bu siteyi sıfır harici kütüphane,
+        sıfır çerez ve saf mühendislik disipliniyle tasarladım.
+      </p>
+      <button type="button" id="close-bloat" class="btn btn-signal">
+        ⚡ Kurtar Beni — Saf &amp; Optimal Koda Dön
+      </button>
+    </div>
+
+    <div class="bloat-cookie-wall">
+      <span>
+        🍪 <strong>Gizliliğinize (Sözde) Önem Veriyoruz:</strong> Verilerinizi "deneyiminizi iyileştirmek" bahanesiyle
+        847 reklam ortağıyla paylaşıyoruz. Reddetmek için 42 alt menüyü tek tek kapatabilirsiniz.
+      </span>
+      <button type="button" class="hw-switch" data-close-bloat="1">HEPSİNİ REDDET &amp; KAPAT</button>
     </div>
   </div>
 
