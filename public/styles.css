@@ -1,0 +1,1072 @@
+/* ==========================================================================
+   mcanoz.com.tr — Donanım & Sinyal Estetiği (Tactile Hardware & Signal Lab)
+   Sıfır Harici Bağımlılık • Saf CSS • X-Ray Mühendis Modu Destekli
+   ========================================================================== */
+
+:root {
+  --bg: #efece6;
+  --surface: #f8f6f1;
+  --surface-recessed: #e5e1d8;
+  --surface-elevated: #ffffff;
+  --ink: #141517;
+  --ink-secondary: #4a4d52;
+  --muted: #6e7278;
+  --signal: #d94e1f;
+  --signal-soft: rgba(217, 78, 31, 0.1);
+  --telemetry: #0f766e;
+  --telemetry-soft: rgba(15, 118, 110, 0.1);
+  --border: rgba(20, 21, 23, 0.15);
+  --border-strong: rgba(20, 21, 23, 0.32);
+  --bevel-top: rgba(255, 255, 255, 0.85);
+  --shadow-chassis: 0 2px 0 rgba(20, 21, 23, 0.06), 0 14px 32px rgba(20, 21, 23, 0.05);
+  --scope-bg: #0c0f12;
+  --scope-grid: rgba(45, 212, 191, 0.11);
+  --scope-trace: #2dd4bf;
+  --terminal-bg: #0d1013;
+  --terminal-ink: #e5e7eb;
+  --terminal-green: #34d399;
+  --terminal-amber: #f59e0b;
+  --xray-color: #0284c7;
+  --radius: 6px;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d0f12;
+    --surface: #15181d;
+    --surface-recessed: #090b0d;
+    --surface-elevated: #1c2026;
+    --ink: #eceae4;
+    --ink-secondary: #b5b8be;
+    --muted: #848992;
+    --signal: #f26430;
+    --signal-soft: rgba(242, 100, 48, 0.14);
+    --telemetry: #2dd4bf;
+    --telemetry-soft: rgba(45, 212, 191, 0.12);
+    --border: rgba(236, 234, 228, 0.13);
+    --border-strong: rgba(236, 234, 228, 0.28);
+    --bevel-top: rgba(255, 255, 255, 0.05);
+    --shadow-chassis: 0 2px 0 rgba(0, 0, 0, 0.45), 0 18px 40px rgba(0, 0, 0, 0.38);
+    --scope-bg: #07090b;
+    --xray-color: #38bdf8;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #0d0f12;
+  --surface: #15181d;
+  --surface-recessed: #090b0d;
+  --surface-elevated: #1c2026;
+  --ink: #eceae4;
+  --ink-secondary: #b5b8be;
+  --muted: #848992;
+  --signal: #f26430;
+  --signal-soft: rgba(242, 100, 48, 0.14);
+  --telemetry: #2dd4bf;
+  --telemetry-soft: rgba(45, 212, 191, 0.12);
+  --border: rgba(236, 234, 228, 0.13);
+  --border-strong: rgba(236, 234, 228, 0.28);
+  --bevel-top: rgba(255, 255, 255, 0.05);
+  --shadow-chassis: 0 2px 0 rgba(0, 0, 0, 0.45), 0 18px 40px rgba(0, 0, 0, 0.38);
+  --scope-bg: #07090b;
+  --xray-color: #38bdf8;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  overflow-x: clip;
+}
+
+body {
+  min-height: 100vh;
+  font-family: var(--font-sans);
+  background-color: var(--bg);
+  color: var(--ink);
+  line-height: 1.6;
+  padding: 24px 16px 64px;
+  font-feature-settings: "kern" 1, "liga" 1;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.22s ease, color 0.22s ease;
+  position: relative;
+}
+
+/* Hafif anotize yüzey dokusu (harici görsel isteği olmadan saf SVG filtre) */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.026;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.chassis-wrap {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 920px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+/* ==========================================================================
+   ÜST TEKNİK ANTET (INSTRUMENT TITLE BLOCK)
+   ========================================================================== */
+.title-block {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 10px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: inset 0 1px 0 var(--bevel-top);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.telemetry-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  color: var(--ink-secondary);
+  min-width: 0;
+}
+
+.led-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--telemetry);
+  box-shadow: 0 0 0 3px var(--telemetry-soft);
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.sys-code {
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: 0.05em;
+}
+
+.sep {
+  color: var(--muted);
+  opacity: 0.55;
+}
+
+.edge-badge {
+  color: var(--telemetry);
+  font-weight: 600;
+}
+
+.control-cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Fiziksel Anahtar / Tactile Switch Butonlar */
+.hw-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 4px;
+  background: var(--surface-recessed);
+  border: 1px solid var(--border);
+  box-shadow: inset 0 1px 0 var(--bevel-top), 0 1px 0 rgba(0, 0, 0, 0.08);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.1s ease, border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.hw-switch:hover {
+  border-color: var(--border-strong);
+}
+
+.hw-switch:active {
+  transform: translateY(1px);
+}
+
+.hw-switch[aria-pressed="true"].xray-toggle {
+  background: var(--xray-color);
+  color: #ffffff;
+  border-color: transparent;
+}
+
+.key-hint {
+  font-size: 0.66rem;
+  padding: 1px 4px;
+  border-radius: 3px;
+  border: 1px solid currentColor;
+  opacity: 0.65;
+}
+
+/* Güneş / Hilal İkon Animasyonu */
+.theme-icon-wrap {
+  position: relative;
+  width: 15px;
+  height: 15px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.theme-icon {
+  position: absolute;
+  inset: 0;
+  width: 15px;
+  height: 15px;
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease;
+}
+
+.theme-icon-sun {
+  color: #d97706;
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
+
+.theme-icon-moon {
+  color: var(--telemetry);
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.45);
+}
+
+:root[data-theme="dark"] .theme-icon-sun {
+  opacity: 0;
+  transform: rotate(90deg) scale(0.45);
+}
+
+:root[data-theme="dark"] .theme-icon-moon {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme-icon-sun {
+    opacity: 0;
+    transform: rotate(90deg) scale(0.45);
+  }
+  :root:not([data-theme="light"]) .theme-icon-moon {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+  }
+}
+
+/* ==========================================================================
+   MODÜL ŞASİSİ (PANEL ARCHITECTURE)
+   ========================================================================== */
+.panel {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: inset 0 1px 0 var(--bevel-top), var(--shadow-chassis);
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Köşe kalibrasyon işaretleri (sadece ana modüllerde zarif teknik detay) */
+.panel-calibrated::after {
+  content: "+";
+  position: absolute;
+  top: 6px;
+  right: 9px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  line-height: 1;
+  color: var(--muted);
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.panel-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 11px 22px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(128, 128, 128, 0.025);
+}
+
+.panel-index {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.idx-num {
+  color: var(--signal);
+}
+
+.panel-meta {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+}
+
+.panel-body {
+  padding: 24px 22px;
+}
+
+/* ==========================================================================
+   01 // KİMLİK & CANLI OSİLOSKOP (HERO)
+   ========================================================================== */
+.hero-grid {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.avatar-frame {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  padding: 4px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface-recessed);
+  flex-shrink: 0;
+}
+
+.avatar {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 32%;
+  border-radius: 3px;
+  display: block;
+  filter: contrast(1.03);
+  transition: filter 0.25s ease;
+}
+
+.avatar-coord {
+  margin-top: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--muted);
+  text-align: center;
+  letter-spacing: 0.04em;
+}
+
+.hero-identity h1 {
+  font-size: clamp(1.65rem, 3.2vw, 2.15rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+
+.role-line {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--signal);
+  letter-spacing: 0.02em;
+  margin-bottom: 12px;
+}
+
+.bio {
+  color: var(--ink-secondary);
+  font-size: 0.96rem;
+  max-width: 62ch;
+  line-height: 1.65;
+}
+
+/* Fiziksel Tuş Takımı (Action Buttons) */
+.action-bank {
+  margin-top: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: 5px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-decoration: none;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-elevated);
+  color: var(--ink);
+  box-shadow: inset 0 1px 0 var(--bevel-top), 0 2px 0 rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+  transition: transform 0.1s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.btn svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.btn:hover {
+  border-color: var(--ink);
+}
+
+.btn:active {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+
+.btn-signal {
+  background: var(--signal);
+  color: #ffffff;
+  border-color: rgba(0, 0, 0, 0.25);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 2px 0 rgba(0, 0, 0, 0.18);
+}
+
+.btn-signal:hover {
+  filter: brightness(1.06);
+  border-color: rgba(0, 0, 0, 0.35);
+}
+
+/* Canlı Osiloskop Şeridi */
+.scope-bay {
+  border-top: 1px solid var(--border);
+  background: var(--scope-bg);
+  padding: 10px 16px 12px;
+  border-bottom-left-radius: calc(var(--radius) - 1px);
+  border-bottom-right-radius: calc(var(--radius) - 1px);
+  color: #cbd5e1;
+}
+
+.scope-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.71rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.scope-readout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  color: #94a3b8;
+}
+
+.scope-ch {
+  color: var(--scope-trace);
+  font-weight: 700;
+}
+
+.scope-wave-btn {
+  background: rgba(45, 212, 191, 0.1);
+  color: var(--scope-trace);
+  border: 1px solid rgba(45, 212, 191, 0.3);
+  border-radius: 3px;
+  padding: 2px 8px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.scope-wave-btn:hover {
+  background: rgba(45, 212, 191, 0.2);
+}
+
+.scope-viewport {
+  position: relative;
+  width: 100%;
+  height: 68px;
+  border: 1px solid rgba(45, 212, 191, 0.18);
+  border-radius: 3px;
+  overflow: hidden;
+  background-image:
+    linear-gradient(to right, var(--scope-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--scope-grid) 1px, transparent 1px);
+  background-size: 24px 17px;
+  cursor: crosshair;
+}
+
+#scope-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ==========================================================================
+   02 // MÜHENDİSLİK EKSENLERİ (KART İÇİNDE KART YOK — CETVELLİ 3 SÜTUN)
+   ========================================================================== */
+.spec-columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--border);
+}
+
+.spec-col {
+  padding: 20px 22px;
+  min-width: 0;
+}
+
+.spec-col + .spec-col {
+  border-left: 1px solid var(--border);
+}
+
+.spec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.spec-icon {
+  width: 20px;
+  height: 20px;
+  color: var(--signal);
+}
+
+.spec-col h3 {
+  font-size: 0.98rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin-bottom: 8px;
+  color: var(--ink);
+}
+
+.spec-col p {
+  font-size: 0.88rem;
+  color: var(--ink-secondary);
+  line-height: 1.58;
+}
+
+/* ==========================================================================
+   03 // ŞU AN (NOW) & TEKNİK SAHA NOTLARI (İKİ BÖLMELİ ŞEMATİK)
+   ========================================================================== */
+.dual-schematic {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+}
+
+.schematic-pane {
+  padding: 22px;
+  min-width: 0;
+}
+
+.schematic-pane + .schematic-pane {
+  border-left: 1px solid var(--border);
+}
+
+.pane-subtitle {
+  font-family: var(--font-mono);
+  font-size: 0.73rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.signal-log {
+  list-style: none;
+  display: grid;
+  gap: 14px;
+}
+
+.signal-log li {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 10px;
+  font-size: 0.9rem;
+  color: var(--ink-secondary);
+  align-items: baseline;
+}
+
+.log-code {
+  font-family: var(--font-mono);
+  font-size: 0.73rem;
+  font-weight: 700;
+  color: var(--telemetry);
+  padding: 2px 6px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  text-align: center;
+  background: var(--surface-recessed);
+}
+
+.signal-log strong {
+  color: var(--ink);
+  display: block;
+  margin-bottom: 2px;
+}
+
+/* Saf HTML Akordeon (Sıfır JS ile %100 çalışır) */
+.notes-stack {
+  display: grid;
+  gap: 9px;
+}
+
+details.tech-note {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface-recessed);
+  transition: border-color 0.15s ease;
+}
+
+details.tech-note[open] {
+  background: var(--surface-elevated);
+  border-color: var(--border-strong);
+}
+
+details.tech-note summary {
+  cursor: pointer;
+  padding: 11px 14px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+}
+
+details.tech-note summary::-webkit-details-marker {
+  display: none;
+}
+
+details.tech-note summary::after {
+  content: "[+]";
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--signal);
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+details.tech-note[open] summary::after {
+  content: "[−]";
+}
+
+.note-content {
+  padding: 0 14px 14px;
+  border-top: 1px dashed var(--border);
+  padding-top: 11px;
+  font-size: 0.87rem;
+  color: var(--ink-secondary);
+  line-height: 1.62;
+}
+
+.note-content p + p {
+  margin-top: 9px;
+}
+
+/* ==========================================================================
+   04 // BİLGİ & SİNYAL KUTUSU
+   ========================================================================== */
+.fact-readout {
+  padding: 16px 18px;
+  border-radius: 4px;
+  background: var(--surface-recessed);
+  border-left: 3px solid var(--signal);
+  border-top: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 14px;
+}
+
+.wiki-title {
+  font-weight: 700;
+  font-size: 0.98rem;
+  margin-bottom: 6px;
+  color: var(--ink);
+}
+
+.wiki-extract {
+  color: var(--ink-secondary);
+  font-size: 0.9rem;
+  margin-bottom: 10px;
+}
+
+.wiki-link {
+  font-family: var(--font-mono);
+  color: var(--signal);
+  font-weight: 600;
+  font-size: 0.8rem;
+  text-decoration: none;
+}
+
+.wiki-link:hover {
+  text-decoration: underline;
+}
+
+.fact-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+/* ==========================================================================
+   05 // MİNİ TERMİNAL (mcanoz@web)
+   ========================================================================== */
+.terminal {
+  background: var(--terminal-bg);
+  color: var(--terminal-ink);
+  border-radius: 4px;
+  padding: 16px;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.terminal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding-bottom: 9px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 0.74rem;
+  color: #9ca3af;
+}
+
+.term-leds {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.term-leds span {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  display: inline-block;
+}
+
+.terminal-output {
+  min-height: 96px;
+  max-height: 240px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin-bottom: 12px;
+  line-height: 1.56;
+}
+
+.cmd-line {
+  color: var(--terminal-green);
+  flex-shrink: 0;
+}
+
+.cmd-accent {
+  color: var(--terminal-amber);
+}
+
+.terminal-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding-top: 10px;
+  min-width: 0;
+}
+
+.terminal-input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  background: transparent;
+  border: none;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.88rem;
+  outline: none;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 11px;
+}
+
+.chip {
+  background: rgba(255, 255, 255, 0.05);
+  color: #d1d5db;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 3px;
+  padding: 3px 9px;
+  font-family: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.chip:hover {
+  border-color: var(--terminal-green);
+  color: var(--terminal-green);
+}
+
+/* ==========================================================================
+   SAF SVG QR KARTVİZİT MODALI
+   ========================================================================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(10, 12, 15, 0.72);
+  backdrop-filter: blur(3px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.modal-backdrop.is-open {
+  display: flex;
+}
+
+.qr-dialog {
+  width: 100%;
+  max-width: 360px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.4);
+  overflow: hidden;
+}
+
+.qr-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 16px;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.qr-dialog-body {
+  padding: 20px;
+  text-align: center;
+}
+
+.qr-svg-mount {
+  width: 216px;
+  height: 216px;
+  margin: 0 auto 14px;
+  padding: 12px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.qr-svg-mount svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.qr-mode-tabs {
+  display: inline-flex;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.qr-caption {
+  font-size: 0.82rem;
+  color: var(--ink-secondary);
+  line-height: 1.45;
+}
+
+/* ==========================================================================
+   X-RAY MÜHENDİS MODU (CANLI BLUEPRINT & DOM TELEMETRİSİ)
+   ========================================================================== */
+.xray-hud {
+  display: none;
+  padding: 8px 14px;
+  background: rgba(2, 132, 199, 0.1);
+  border: 1px dashed var(--xray-color);
+  border-radius: var(--radius);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--xray-color);
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+:root[data-xray="true"] .xray-hud {
+  display: flex;
+}
+
+:root[data-xray="true"] body {
+  background-image:
+    linear-gradient(to right, rgba(2, 132, 199, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(2, 132, 199, 0.08) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+:root[data-xray="true"] .panel,
+:root[data-xray="true"] .title-block {
+  outline: 1px dashed var(--xray-color);
+  outline-offset: 2px;
+}
+
+:root[data-xray="true"] [data-xray-spec]::before {
+  content: attr(data-xray-spec);
+  position: absolute;
+  top: -10px;
+  left: 10px;
+  z-index: 9;
+  background: var(--bg);
+  color: var(--xray-color);
+  border: 1px solid var(--xray-color);
+  padding: 1px 6px;
+  border-radius: 2px;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  pointer-events: none;
+}
+
+:root[data-xray="true"] .avatar {
+  filter: grayscale(1) contrast(1.35) brightness(0.95);
+  mix-blend-mode: luminosity;
+}
+
+/* ==========================================================================
+   ALT BİLGİ & YARDIMCILAR
+   ========================================================================== */
+.js-only {
+  display: none;
+}
+
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 10px 4px 0;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+/* ==========================================================================
+   DUYARLI (MOBİL) DÜZEN — SIFIR TAŞMA GARANTİSİ
+   ========================================================================== */
+@media (max-width: 760px) {
+  body {
+    padding: 14px 12px 48px;
+  }
+
+  .hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .avatar-frame {
+    width: 88px;
+    height: 88px;
+  }
+
+  .avatar-coord {
+    text-align: left;
+  }
+
+  .spec-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .spec-col + .spec-col {
+    border-left: none;
+    border-top: 1px solid var(--border);
+  }
+
+  .dual-schematic {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .schematic-pane + .schematic-pane {
+    border-left: none;
+    border-top: 1px solid var(--border);
+  }
+
+  .panel-header,
+  .panel-body,
+  .spec-col,
+  .schematic-pane {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .terminal-input {
+    font-size: 16px; /* iOS Safari otomatik yakınlaştırmayı engeller */
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
